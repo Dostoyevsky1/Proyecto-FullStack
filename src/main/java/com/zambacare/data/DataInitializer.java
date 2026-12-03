@@ -56,7 +56,10 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (clienteRepository.count() > 0) return;
+        if (clienteRepository.count() > 0) {
+            asegurarCuentaEspecialista();
+            return;
+        }
 
         Cliente valeria = cliente("Valeria", "Mendoza", "900 000 001", "valeria.mendoza@zambacare.pe", "3B", "Rizado", "Alta", "Media", "Fino", "Hidratación en progreso");
         Cliente camila = cliente("Camila", "Torres", "900 000 002", "camila.torres@zambacare.pe", "2C", "Ondulado", "Media", "Alta", "Medio", "Control periódico");
@@ -128,9 +131,17 @@ public class DataInitializer implements ApplicationRunner {
             evolucion(valeria.getId(), LocalDate.of(2026, 9, 18), "/img/clientes/septiembre.png", "/img/clientes/valeria.png", 82, 86, 24, 80, "La rutina mantiene resultados estables.")
         ));
 
-        cuentaService.crear(valeria.getId(), valeria.getCorreo(), "Valeria2026");
+        cuentaService.crear(valeria.getId(), valeria.getCorreo(), "Valeria2026",
+            "CLIENTE", valeria.getNombreCompleto());
+        asegurarCuentaEspecialista();
         var membresia = membresiaService.elegirPlan(valeria.getId(), "INTEGRAL");
         membresiaService.confirmarPago(valeria.getId(), membresia.getId(), "Yape", "");
+    }
+
+    private void asegurarCuentaEspecialista() {
+        if (cuentaService.existePorCorreo("andrea.salazar@zambacare.pe")) return;
+        cuentaService.crear(null, "andrea.salazar@zambacare.pe", "Zambacare2026",
+            "ESPECIALISTA", "Andrea Salazar");
     }
 
     private Cliente cliente(String nombres, String apellidos, String telefono, String correo, String tipo, String textura, String porosidad, String densidad, String grosor, String estado) {

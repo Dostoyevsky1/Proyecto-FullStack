@@ -201,6 +201,37 @@
       `/citas/${appointment.dataset.id}/estado`;
   });
 
+  const themeToggles = document.querySelectorAll("[data-theme-toggle]");
+  const applyTheme = (theme) => {
+    document.documentElement.setAttribute("data-bs-theme", theme);
+    themeToggles.forEach((button) => {
+      const icon = button.querySelector("i");
+      if (icon) {
+        icon.className =
+          theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+      }
+      button.setAttribute(
+        "aria-label",
+        theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro",
+      );
+    });
+  };
+  themeToggles.forEach((button) => {
+    button.addEventListener("click", () => {
+      const current =
+        document.documentElement.getAttribute("data-bs-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("zambacare-theme", next);
+      } catch (error) {
+        // La preferencia es opcional; si el navegador la bloquea, el tema
+        // sigue funcionando durante la sesión actual.
+      }
+      applyTheme(next);
+    });
+  });
+  applyTheme(document.documentElement.getAttribute("data-bs-theme") || "light");
+
   const sidebar = document.getElementById("sidebar");
   document.querySelectorAll("[data-sidebar-modal]").forEach((button) => {
     button.addEventListener("click", () => {

@@ -66,6 +66,8 @@ Si no se configuran estas variables, la aplicación utiliza automáticamente una
 
 ## Accesos para la exposición
 
+El sistema autentica contra la base de datos y distingue dos roles: `ESPECIALISTA` accede a la gestión y `CLIENTE` solo a su portal.
+
 Especialista:
 
 ```text
@@ -73,7 +75,14 @@ Correo: andrea.salazar@zambacare.pe
 Contraseña: Zambacare2026
 ```
 
-El botón **Entrar como cliente** abre el portal precargado de Valeria Mendoza. El botón **Crear cuenta** permite demostrar el flujo de registro, elección de membresía y pago mensual.
+Cliente:
+
+```text
+Correo: valeria.mendoza@zambacare.pe
+Contraseña: Valeria2026
+```
+
+El botón **Crear cuenta** permite demostrar el flujo de registro, elección de membresía y pago mensual; al terminar, la cuenta queda autenticada y continúa en la selección de plan.
 
 ## Campaña familiar
 
@@ -138,6 +147,6 @@ Si el servicio usa la base H2 en memoria, cada despliegue reinicia los datos. Pa
 
 ## Alcance pendiente
 
-El acceso todavía no protege las rutas. Spring Security, roles reales, sesiones, recuperación de contraseña y autorización según el estado de la membresía se implementarán en el avance final.
+La autenticación y la autorización por roles ya están implementadas con Spring Security y BCrypt. Quedan fuera de esta entrega la recuperación de contraseña, el cobro con una pasarela real y la persistencia en una base de datos externa.
 
 La guía para preparar la exposición y el apartado de desarrollo del informe está en [GUIA_EXPOSICION_E_INFORME.md](GUIA_EXPOSICION_E_INFORME.md).

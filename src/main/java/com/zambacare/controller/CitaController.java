@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.time.DayOfWeek;
-import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -46,16 +45,11 @@ public class CitaController {
         List<LocalDate> dias = IntStream.range(0, 7).mapToObj(inicioSemana::plusDays).toList();
         List<CitaCalendarioBean> eventos = citas.stream().map(cita -> {
             int dia = (int) (cita.getFecha().toEpochDay() - inicioSemana.toEpochDay());
-            int posicion = (cita.getHoraInicio().getHour() - 8) * 60 + cita.getHoraInicio().getMinute();
-            int duracion = (int) Duration.between(cita.getHoraInicio(), cita.getHoraFin()).toMinutes();
-            boolean tieneCruce = citas.stream()
-                .filter(otra -> !otra.getId().equals(cita.getId()))
-                .filter(otra -> otra.getFecha().equals(cita.getFecha()))
-                .anyMatch(otra -> cita.getHoraInicio().isBefore(otra.getHoraFin()) && cita.getHoraFin().isAfter(otra.getHoraInicio()));
-            int izquierda = tieneCruce && "Rosa Medina".equals(cita.getEspecialista()) ? 50 : 0;
-            int ancho = tieneCruce ? 50 : 100;
-            return new CitaCalendarioBean(cita, clientesPorId.getOrDefault(cita.getClienteId(), "Cliente"), dia, posicion, Math.max(44, duracion), izquierda, ancho);
+            return new CitaCalendarioBean(cita, clientesPorId.getOrDefault(cita.getClienteId(), "Cliente"), dia);
         }).toList();
+        List<List<CitaCalendarioBean>> eventosPorDia = IntStream.range(0, 7)
+            .mapToObj(indice -> eventos.stream().filter(evento -> evento.getDia() == indice).toList())
+            .toList();
         LocalDate hoy = LocalDate.now();
         DateTimeFormatter fechaCorta = DateTimeFormatter.ofPattern("d MMM", new Locale("es", "PE"));
         DateTimeFormatter fechaCompleta = DateTimeFormatter.ofPattern("d MMM yyyy", new Locale("es", "PE"));
@@ -67,8 +61,10 @@ public class CitaController {
         model.addAttribute("semanaSiguiente", inicioSemana.plusWeeks(1));
         model.addAttribute("dias", dias);
         model.addAttribute("nombresDias", List.of("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"));
+        model.addAttribute("nombresDiasLargos", List.of("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"));
         model.addAttribute("semanaLabel", inicioSemana.format(fechaCorta) + " – " + finSemana.format(fechaCompleta));
         model.addAttribute("eventos", eventos);
+        model.addAttribute("eventosPorDia", eventosPorDia);
         model.addAttribute("totalSemana", citas.size());
         model.addAttribute("totalHoy", citaService.listar(hoy).size());
         model.addAttribute("confirmadas", citas.stream().filter(cita -> "Confirmada".equals(cita.getEstado())).count());

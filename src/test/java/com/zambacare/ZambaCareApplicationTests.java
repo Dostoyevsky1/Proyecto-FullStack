@@ -1,11 +1,15 @@
 package com.zambacare;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.zambacare.repository.CitaRepository;
 import com.zambacare.repository.ClienteRepository;
@@ -18,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -44,9 +49,15 @@ class ZambaCareApplicationTests {
     private MembresiaService membresiaService;
 
     @Test
-    void cargaLasRutasPrincipales() throws Exception {
+    void cargaLasRutasPublicas() throws Exception {
+        mockMvc.perform(get("/")).andExpect(status().isOk());
+        mockMvc.perform(get("/registro")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "ESPECIALISTA")
+    void cargaLasRutasDeGestion() throws Exception {
         String[] rutas = {
-            "/",
             "/dashboard",
             "/citas",
             "/citas/nueva",
@@ -59,16 +70,6 @@ class ZambaCareApplicationTests {
             "/tratamientos/nuevo?clienteId=1",
             "/seguimiento/evolucion?clienteId=1",
             "/planes/nuevo?clienteId=1",
-            "/registro",
-            "/membresia/planes?clienteId=1",
-            "/pago?clienteId=1&membresiaId=1",
-            "/portal/cliente?clienteId=1",
-            "/portal/cliente/plan?clienteId=1",
-            "/portal/cliente/evolucion?clienteId=1",
-            "/portal/cliente/historial?clienteId=1",
-            "/portal/cliente/membresia?clienteId=1",
-            "/portal/cliente/rutina?clienteId=1",
-            "/portal/cliente/productos?clienteId=1",
             "/seguimiento/rutina",
             "/productos"
         };
@@ -79,19 +80,81 @@ class ZambaCareApplicationTests {
     }
 
     @Test
+    @WithMockUser(username = "valeria.mendoza@zambacare.pe", roles = "CLIENTE")
+    void cargaElPortalDelCliente() throws Exception {
+        String[] rutas = {
+            "/portal/cliente",
+            "/portal/cliente/plan",
+            "/portal/cliente/evolucion",
+            "/portal/cliente/historial",
+            "/portal/cliente/membresia",
+            "/portal/cliente/rutina",
+            "/portal/cliente/productos",
+            "/membresia/planes?clienteId=1",
+            "/pago?clienteId=1&membresiaId=1",
+            "/pago/confirmado?clienteId=1&pagoId=1"
+        };
+
+        for (String ruta : rutas) {
+            mockMvc.perform(get(ruta)).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void protegeLasRutasDeGestionSinSesion() throws Exception {
+        mockMvc.perform(get("/dashboard")).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/citas")).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/portal/cliente")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void iniciaSesionComoEspecialista() throws Exception {
+        mockMvc.perform(formLogin("/login")
+                .user("andrea.salazar@zambacare.pe")
+                .password("Zambacare2026"))
+            .andExpect(authenticated().withRoles("ESPECIALISTA"))
+            .andExpect(redirectedUrl("/dashboard"));
+    }
+
+    @Test
+    void iniciaSesionComoCliente() throws Exception {
+        mockMvc.perform(formLogin("/login")
+                .user("valeria.mendoza@zambacare.pe")
+                .password("Valeria2026"))
+            .andExpect(authenticated().withRoles("CLIENTE"))
+            .andExpect(redirectedUrl("/portal/cliente"));
+    }
+
+    @Test
+    @WithMockUser(username = "valeria.mendoza@zambacare.pe", roles = "CLIENTE")
+    void unClienteNoPuedeEntrarAlDashboard() throws Exception {
+        mockMvc.perform(get("/dashboard")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "valeria.mendoza@zambacare.pe", roles = "CLIENTE")
+    void unClienteNoPuedeConsultarAOtroCliente() throws Exception {
+        mockMvc.perform(get("/portal/cliente?clienteId=2")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void registraUnaCuentaDeCliente() throws Exception {
         long clientesAntes = clienteRepository.count();
         long cuentasAntes = cuentaRepository.count();
 
-        mockMvc.perform(post("/registro")
+        String destino = mockMvc.perform(post("/registro")
+                .with(csrf())
                 .param("nombres", "Rosa")
                 .param("apellidos", "Campos")
                 .param("correo", "rosa.campos@correo.pe")
                 .param("telefono", "999111222")
                 .param("clave", "Rosa2026"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrlPattern("/membresia/planes?clienteId=*"));
+            .andReturn().getResponse().getRedirectedUrl();
 
+        assertNotNull(destino);
+        assertTrue(destino.startsWith("/membresia/planes") || destino.startsWith("/?registered"),
+            "Destino inesperado: " + destino);
         assertEquals(clientesAntes + 1, clienteRepository.count());
         assertEquals(cuentasAntes + 1, cuentaRepository.count());
     }
@@ -102,6 +165,7 @@ class ZambaCareApplicationTests {
         long cuentasAntes = cuentaRepository.count();
 
         String respuesta = mockMvc.perform(post("/registro")
+                .with(csrf())
                 .param("nombres", "Valeria")
                 .param("apellidos", "Mendoza")
                 .param("correo", "valeria.mendoza@zambacare.pe")
@@ -116,10 +180,12 @@ class ZambaCareApplicationTests {
     }
 
     @Test
+    @WithMockUser(roles = "ESPECIALISTA")
     void registraUnaSesionDeTratamiento() throws Exception {
         long sesionesAntes = sesionRepository.count();
 
         mockMvc.perform(post("/tratamientos")
+                .with(csrf())
                 .param("clienteId", "1")
                 .param("planTratamientoId", "1")
                 .param("fecha", "2026-11-11")
@@ -141,11 +207,13 @@ class ZambaCareApplicationTests {
     }
 
     @Test
+    @WithMockUser(roles = "ESPECIALISTA")
     void registraUnaCitaEnUnHorarioDisponible() throws Exception {
         LocalDate fecha = LocalDate.now().plusDays(1);
         long citasAntes = citaRepository.count();
 
         mockMvc.perform(post("/citas")
+                .with(csrf())
                 .param("clienteId", "1")
                 .param("fecha", fecha.toString())
                 .param("horaInicio", "09:00")
@@ -159,8 +227,10 @@ class ZambaCareApplicationTests {
     }
 
     @Test
+    @WithMockUser(roles = "ESPECIALISTA")
     void evitaCrucesDeHorarioParaLaMismaEspecialista() throws Exception {
         String respuesta = mockMvc.perform(post("/citas")
+                .with(csrf())
                 .param("clienteId", "2")
                 .param("fecha", LocalDate.now().toString())
                 .param("horaInicio", "10:45")

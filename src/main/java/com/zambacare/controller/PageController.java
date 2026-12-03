@@ -5,6 +5,8 @@ import com.zambacare.service.ClienteService;
 import com.zambacare.service.CitaService;
 import java.time.LocalDate;
 import java.util.stream.Collectors;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +24,20 @@ public class PageController {
     }
 
     @GetMapping("/")
-    public String login() {
+    public String login(Authentication authentication) {
+        if (authentication != null
+            && authentication.isAuthenticated()
+            && !(authentication instanceof AnonymousAuthenticationToken)) {
+            boolean staff = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ESPECIALISTA".equals(authority.getAuthority()));
+            return staff ? "redirect:/dashboard" : "redirect:/portal/cliente";
+        }
         return "login";
+    }
+
+    @GetMapping("/login")
+    public String loginDirecto() {
+        return "redirect:/";
     }
 
     @GetMapping("/dashboard")

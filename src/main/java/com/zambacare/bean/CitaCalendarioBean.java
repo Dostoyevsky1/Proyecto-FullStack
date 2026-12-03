@@ -13,6 +13,10 @@ public class CitaCalendarioBean {
     private final int izquierda;
     private final int ancho;
 
+    public CitaCalendarioBean(Cita cita, String clienteNombre, int dia) {
+        this(cita, clienteNombre, dia, 0, 0, 0, 100);
+    }
+
     public CitaCalendarioBean(Cita cita, String clienteNombre, int dia, int posicion, int altura, int izquierda, int ancho) {
         this.cita = cita;
         this.clienteNombre = clienteNombre;

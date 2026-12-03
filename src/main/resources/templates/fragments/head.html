@@ -3,10 +3,27 @@
   <head th:fragment="head(title)">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="Zambacare: gestión y seguimiento capilar."
     />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem("zambacare-theme");
+          const theme =
+            stored === "dark" || stored === "light"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.setAttribute("data-bs-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-bs-theme", "light");
+        }
+      })();
+    </script>
     <title>Zambacare</title>
     <link
       rel="icon"
@@ -19,11 +36,11 @@
       th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}"
     />
     <link rel="stylesheet" th:href="@{/css/fonts.css}" />
-    <link rel="stylesheet" th:href="@{/css/styles.css(v='20261112-calendar')}" />
+    <link rel="stylesheet" th:href="@{/css/styles.css(v='20261202-security')}" />
     <script
       defer
       th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"
     ></script>
-    <script defer th:src="@{/js/app.js(v='20261112-calendar')}"></script>
+    <script defer th:src="@{/js/app.js(v='20261202-security')}"></script>
   </head>
 </html>

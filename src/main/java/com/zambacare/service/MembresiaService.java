@@ -38,6 +38,10 @@ public class MembresiaService {
 
     public List<PlanMembresiaBean> planes() { return catalogo.findAll(); }
     public Optional<Membresia> actual(Long clienteId) { return membresiaRepository.findFirstByClienteIdOrderByFechaInicioDesc(clienteId); }
+    public Optional<Membresia> buscar(Long membresiaId) { return membresiaRepository.findById(membresiaId); }
+    public Optional<Pago> pagoDe(Long clienteId, Long pagoId) {
+        return pagoRepository.findById(pagoId).filter(pago -> pago.getClienteId().equals(clienteId));
+    }
     public List<Pago> pagos(Long clienteId) { return pagoRepository.findByClienteIdOrderByFechaDesc(clienteId); }
 
     @Transactional
@@ -59,6 +63,9 @@ public class MembresiaService {
     @Transactional
     public Pago confirmarPago(Long clienteId, Long membresiaId, String metodo, String cupon) {
         Membresia membresia = membresiaRepository.findById(membresiaId).orElseThrow();
+        if (!membresia.getClienteId().equals(clienteId)) {
+            throw new IllegalArgumentException("La membresía no pertenece al cliente");
+        }
         if (!cuponValido(cupon)) {
             throw new IllegalArgumentException("Cupón no válido");
         }

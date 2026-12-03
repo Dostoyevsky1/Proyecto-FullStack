@@ -23,22 +23,41 @@
         </div>
       </section>
       <section class="login-right" aria-labelledby="loginTitle">
+        <button
+          type="button"
+          class="icon-button theme-toggle login-theme-toggle"
+          data-theme-toggle
+          aria-label="Cambiar a modo oscuro"
+          title="Cambiar tema"
+        >
+          <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        </button>
         <div class="login-form-wrap">
           <img th:src="@{/img/logo/zambacare.svg}" alt="" />
           <h1 id="loginTitle">Bienvenido a Zambacare</h1>
+          <div class="alert alert-danger py-2" role="alert" th:if="${param.error}">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+            Correo o contraseña incorrectos.
+          </div>
+          <div class="alert alert-success py-2" role="status" th:if="${param.logout}">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+            Sesión cerrada correctamente.
+          </div>
+          <div class="alert alert-success py-2" role="status" th:if="${param.registered}">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+            Cuenta creada. Inicia sesión con tu correo y contraseña.
+          </div>
           <form
             class="login-form"
-            th:action="@{/dashboard}"
-            method="get"
-            data-demo-form="navigate"
-            novalidate
+            th:action="@{/login}"
+            method="post"
           >
             <div class="mb-3">
               <label class="form-label" for="email">Correo electrónico</label
               ><input
                 class="form-control"
                 id="email"
-                name="email"
+                name="username"
                 type="email"
                 autocomplete="username"
                 value="andrea.salazar@zambacare.pe"
@@ -86,9 +105,13 @@
             </button>
           </form>
           <div class="login-client-actions">
-            <a class="btn btn-light" th:href="@{/portal/cliente}">Entrar como cliente</a>
+            <span class="login-client-hint">¿Eres clienta? Ingresa con el correo de tu registro.</span>
             <a th:href="@{/registro}">Crear cuenta</a>
           </div>
+          <p class="login-note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Demo especialista: andrea.salazar@zambacare.pe · Zambacare2026
+          </p>
         </div>
         <small class="login-footer">Zambacare © 2026</small>
       </section>

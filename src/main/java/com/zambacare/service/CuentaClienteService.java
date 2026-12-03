@@ -2,42 +2,54 @@ package com.zambacare.service;
 
 import com.zambacare.entity.CuentaCliente;
 import com.zambacare.repository.CuentaClienteRepository;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
+import java.util.Optional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CuentaClienteService {
     private final CuentaClienteRepository cuentaRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CuentaClienteService(CuentaClienteRepository cuentaRepository) {
+    public CuentaClienteService(CuentaClienteRepository cuentaRepository, PasswordEncoder passwordEncoder) {
         this.cuentaRepository = cuentaRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
     public CuentaCliente crear(Long clienteId, String correo, String clave) {
+        return crear(clienteId, correo, clave, "CLIENTE", null);
+    }
+
+    @Transactional
+    public CuentaCliente crear(Long clienteId, String correo, String clave, String rol, String nombre) {
         if (existePorCorreo(correo)) {
             throw new IllegalArgumentException("Usuario ya registrado");
         }
-        byte[] salt = new byte[16];
-        new SecureRandom().nextBytes(salt);
         CuentaCliente cuenta = new CuentaCliente();
         cuenta.setClienteId(clienteId);
         cuenta.setCorreo(correo.toLowerCase());
-        cuenta.setClaveSalt(HexFormat.of().formatHex(salt));
-        cuenta.setClaveHash(hash(clave, salt));
+        cuenta.setClaveHash(passwordEncoder.encode(clave));
+        cuenta.setClaveSalt(null);
         cuenta.setFechaCreacion(LocalDateTime.now());
         cuenta.setActiva(false);
+        cuenta.setRol(rol == null || rol.isBlank() ? "CLIENTE" : rol);
+        cuenta.setNombre(nombre);
         return cuentaRepository.save(cuenta);
     }
 
     public boolean existePorCorreo(String correo) {
         return correo != null && cuentaRepository.findByCorreoIgnoreCase(correo.trim()).isPresent();
+    }
+
+    public Optional<CuentaCliente> buscarPorCorreo(String correo) {
+        return correo == null ? Optional.empty() : cuentaRepository.findByCorreoIgnoreCase(correo.trim());
+    }
+
+    public Optional<CuentaCliente> buscarPorCliente(Long clienteId) {
+        return clienteId == null ? Optional.empty() : cuentaRepository.findByClienteId(clienteId);
     }
 
     @Transactional
@@ -46,15 +58,5 @@ public class CuentaClienteService {
             cuenta.setActiva(true);
             cuentaRepository.save(cuenta);
         });
-    }
-
-    private String hash(String clave, byte[] salt) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            digest.update(salt);
-            return HexFormat.of().formatHex(digest.digest(clave.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("No se pudo preparar la credencial", exception);
-        }
     }
 }

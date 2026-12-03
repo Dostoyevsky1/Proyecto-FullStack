@@ -9,30 +9,63 @@
       <main class="page-content" id="contenido">
         <div class="page-heading agenda-heading">
           <div>
+            <span class="page-kicker">Agenda de atención</span>
             <h1>Agenda semanal</h1>
             <p th:text="${semanaLabel}">9 nov – 15 nov 2026</p>
           </div>
           <div class="heading-actions">
-            <a class="btn btn-light" th:href="@{/citas}">Hoy</a>
+            <a class="btn btn-light" th:href="@{/citas}">
+              <i class="bi bi-calendar-check" aria-hidden="true"></i> Hoy
+            </a>
             <div class="week-navigation" aria-label="Cambiar semana">
-              <a class="btn btn-light btn-icon" th:href="@{/citas(fecha=${semanaAnterior})}" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
-              <a class="btn btn-light btn-icon" th:href="@{/citas(fecha=${semanaSiguiente})}" aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></a>
+              <a class="btn btn-light btn-icon" th:href="@{/citas(fecha=${semanaAnterior})}" aria-label="Semana anterior">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </a>
+              <a class="btn btn-light btn-icon" th:href="@{/citas(fecha=${semanaSiguiente})}" aria-label="Semana siguiente">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </a>
             </div>
-            <a class="btn btn-primary" th:href="@{/citas/nueva(fecha=${fecha})}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nueva cita</a>
+            <a class="btn btn-primary" th:href="@{/citas/nueva(fecha=${fecha})}">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>Nueva cita
+            </a>
           </div>
         </div>
 
         <div class="alert alert-success" role="status" th:if="${mensaje}" th:text="${mensaje}">Estado actualizado</div>
 
-        <section class="agenda-summary" aria-label="Resumen de agenda">
-          <div><span>Esta semana</span><strong th:text="${totalSemana}">16</strong></div>
-          <div><span>Hoy</span><strong th:text="${totalHoy}">8</strong></div>
-          <div><span>Confirmadas</span><strong th:text="${confirmadas}">10</strong></div>
-          <div><span>Cupos disponibles hoy</span><strong th:text="${disponibles + ' de ' + capacidad}">4 de 12</strong></div>
-          <div class="agenda-occupancy" aria-label="Ocupación de hoy">
-            <span>Ocupación de hoy</span>
-            <div class="progress progress-soft"><div class="progress-bar" th:style="${'width:' + ocupacion + '%'}"></div></div>
-          </div>
+        <section class="agenda-stats" aria-label="Resumen de agenda">
+          <article class="agenda-stat">
+            <span class="agenda-stat-icon stat-rose"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+            <div class="agenda-stat-copy">
+              <strong th:text="${totalSemana}">16</strong>
+              <span>Citas esta semana</span>
+              <small>Bloques agendados</small>
+            </div>
+          </article>
+          <article class="agenda-stat">
+            <span class="agenda-stat-icon stat-blue"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div class="agenda-stat-copy">
+              <strong th:text="${totalHoy}">8</strong>
+              <span>Hoy</span>
+              <small th:text="${ocupacion + '% de ocupación'}">75% de ocupación</small>
+            </div>
+          </article>
+          <article class="agenda-stat">
+            <span class="agenda-stat-icon stat-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div class="agenda-stat-copy">
+              <strong th:text="${confirmadas}">10</strong>
+              <span>Confirmadas</span>
+              <small th:text="${enAtencion + ' en atención'}">1 en atención</small>
+            </div>
+          </article>
+          <article class="agenda-stat">
+            <span class="agenda-stat-icon stat-amber"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div class="agenda-stat-copy">
+              <strong th:text="${disponibles}">4</strong>
+              <span>Cupos disponibles hoy</span>
+              <small th:text="${'de ' + capacidad + ' cupos'}">de 12 cupos</small>
+            </div>
+          </article>
         </section>
 
         <div class="capacity-notice" th:if="${ocupacion >= 80}">
@@ -40,63 +73,63 @@
           <div><strong>Agenda cerca del límite</strong><span>Quedan pocos cupos disponibles para hoy.</span></div>
         </div>
 
-        <section class="weekly-calendar mt-4" aria-label="Calendario semanal de citas">
-          <div class="calendar-scroll">
-            <div class="calendar-grid">
-              <div class="calendar-corner"><i class="bi bi-clock" aria-hidden="true"></i></div>
-              <div
+        <section class="agenda-board" aria-label="Calendario semanal de citas">
+          <div class="agenda-board-scroll">
+            <div class="agenda-board-grid">
+              <article
+                class="agenda-day"
                 th:each="dia, iter : ${dias}"
-                class="calendar-day-header"
                 th:classappend="${dia.equals(hoy)} ? ' is-today'"
               >
-                <span th:text="${nombresDias[iter.index]}">Lun</span>
-                <strong th:text="${#temporals.format(dia, 'dd')}">09</strong>
-              </div>
-
-              <div class="calendar-time-axis" aria-hidden="true">
-                <span style="top: 0px">08:00</span>
-                <span style="top: 60px">09:00</span>
-                <span style="top: 120px">10:00</span>
-                <span style="top: 180px">11:00</span>
-                <span style="top: 240px">12:00</span>
-                <span style="top: 300px">13:00</span>
-                <span style="top: 360px">14:00</span>
-                <span style="top: 420px">15:00</span>
-                <span style="top: 480px">16:00</span>
-                <span style="top: 540px">17:00</span>
-                <span style="top: 600px">18:00</span>
-                <span style="top: 660px">19:00</span>
-              </div>
-
-              <div
-                th:each="dia, iter : ${dias}"
-                class="calendar-day-column"
-                th:classappend="${dia.equals(hoy)} ? ' is-today'"
-              >
-                <button
-                  th:each="evento : ${eventos}"
-                  th:if="${evento.dia == iter.index}"
-                  type="button"
-                  class="calendar-event"
-                  th:classappend="${evento.estado == 'Completada'} ? ' event-completed' : (${evento.estado == 'En atención'} ? ' event-active' : (${evento.estado == 'Cancelada'} ? ' event-cancelled' : (${evento.estado == 'Por confirmar'} ? ' event-pending' : ' event-confirmed')))"
-                  th:style="${'top:' + evento.posicion + 'px;height:' + evento.altura + 'px;left:calc(' + evento.izquierda + '% + 4px);width:calc(' + evento.ancho + '% - 8px)'}"
-                  data-bs-toggle="modal"
-                  data-bs-target="#appointmentModal"
-                  th:attr="data-id=${evento.id},data-client=${evento.clienteNombre},data-service=${evento.servicio},data-specialist=${evento.especialista},data-date=${evento.fecha},data-time=${#temporals.format(evento.horaInicio, 'HH:mm') + ' – ' + #temporals.format(evento.horaFin, 'HH:mm')},data-state=${evento.estado},aria-label=${evento.clienteNombre + ', ' + evento.servicio + ', ' + #temporals.format(evento.horaInicio, 'HH:mm')}"
-                >
-                  <span class="event-time" th:text="${#temporals.format(evento.horaInicio, 'HH:mm') + ' – ' + #temporals.format(evento.horaFin, 'HH:mm')}">09:00 – 10:00</span>
-                  <strong th:text="${evento.clienteNombre}">Valeria Mendoza</strong>
-                  <span class="event-service" th:text="${evento.servicio}">Hidratación profunda</span>
-                  <small th:text="${evento.especialista}">Andrea Salazar</small>
-                </button>
-              </div>
+                <header class="agenda-day-header">
+                  <div>
+                    <span th:text="${nombresDiasLargos[iter.index]}">Lunes</span>
+                    <small th:text="${#temporals.format(dia, 'dd MMM')}">09 nov</small>
+                  </div>
+                  <span class="agenda-day-count" th:text="${#lists.size(eventosPorDia[iter.index])}">6</span>
+                </header>
+                <div class="agenda-day-body">
+                  <button
+                    th:each="evento : ${eventosPorDia[iter.index]}"
+                    type="button"
+                    class="agenda-event"
+                    th:classappend="${evento.estado == 'Completada'} ? ' event-completed' : (${evento.estado == 'En atención'} ? ' event-active' : (${evento.estado == 'Cancelada'} ? ' event-cancelled' : (${evento.estado == 'Por confirmar'} ? ' event-pending' : ' event-confirmed')))"
+                    data-bs-toggle="modal"
+                    data-bs-target="#appointmentModal"
+                    th:attr="data-id=${evento.id},data-client=${evento.clienteNombre},data-service=${evento.servicio},data-specialist=${evento.especialista},data-date=${#temporals.format(evento.fecha, 'yyyy-MM-dd')},data-time=${#temporals.format(evento.horaInicio, 'HH:mm') + ' – ' + #temporals.format(evento.horaFin, 'HH:mm')},data-state=${evento.estado},aria-label=${evento.clienteNombre + ', ' + evento.servicio + ', ' + #temporals.format(evento.horaInicio, 'HH:mm')}"
+                  >
+                    <span class="agenda-event-time">
+                      <i class="bi bi-clock" aria-hidden="true"></i>
+                      <span th:text="${#temporals.format(evento.horaInicio, 'HH:mm') + ' – ' + #temporals.format(evento.horaFin, 'HH:mm')}">08:00 – 09:00</span>
+                    </span>
+                    <strong th:text="${evento.clienteNombre}">Valeria Mendoza</strong>
+                    <span class="agenda-event-service" th:text="${evento.servicio}">Hidratación profunda</span>
+                    <span class="agenda-event-specialist">
+                      <i class="bi bi-person" aria-hidden="true"></i>
+                      <span th:text="${evento.especialista}">Andrea Salazar</span>
+                    </span>
+                    <i class="bi bi-pencil-square agenda-event-edit" aria-hidden="true"></i>
+                  </button>
+                  <div class="agenda-day-empty" th:if="${#lists.isEmpty(eventosPorDia[iter.index])}">
+                    <i class="bi bi-calendar2-x" aria-hidden="true"></i>
+                    <span>Sin citas</span>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
-          <div class="calendar-legend" aria-label="Estados de las citas">
-            <span><i class="legend-confirmed"></i>Confirmada</span>
-            <span><i class="legend-active"></i>En atención</span>
-            <span><i class="legend-pending"></i>Por confirmar</span>
-            <span><i class="legend-completed"></i>Completada</span>
+          <div class="agenda-board-footer">
+            <span class="agenda-board-hint">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              Haz clic en una cita para ver el detalle y actualizar su estado.
+            </span>
+            <div class="calendar-legend" aria-label="Estados de las citas">
+              <span><i class="legend-confirmed"></i>Confirmada</span>
+              <span><i class="legend-active"></i>En atención</span>
+              <span><i class="legend-pending"></i>Por confirmar</span>
+              <span><i class="legend-completed"></i>Completada</span>
+              <span><i class="legend-cancelled"></i>Cancelada</span>
+            </div>
           </div>
         </section>
 
@@ -114,6 +147,7 @@
                 <div><i class="bi bi-stars" aria-hidden="true"></i><span><small>Servicio</small><strong id="appointmentModalService">Hidratación profunda</strong></span></div>
                 <div><i class="bi bi-person" aria-hidden="true"></i><span><small>Especialista</small><strong id="appointmentModalSpecialist">Andrea Salazar</strong></span></div>
                 <form id="appointmentStatusForm" method="post">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                   <input id="appointmentDate" type="hidden" name="fecha" />
                   <label class="form-label" for="appointmentState">Estado</label>
                   <div class="d-flex gap-2 align-items-stretch">

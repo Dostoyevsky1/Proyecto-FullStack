@@ -19,6 +19,8 @@ public class CuentaCliente {
     private String claveSalt;
     private LocalDateTime fechaCreacion;
     private Boolean activa;
+    private String rol = "CLIENTE";
+    private String nombre;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -34,4 +36,18 @@ public class CuentaCliente {
     public void setFechaCreacion(LocalDateTime fechaCreacion) { this.fechaCreacion = fechaCreacion; }
     public Boolean getActiva() { return activa; }
     public void setActiva(Boolean activa) { this.activa = activa; }
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getIniciales() {
+        if (nombre == null || nombre.isBlank()) {
+            return correo == null || correo.isBlank() ? "ZC" : correo.substring(0, 2).toUpperCase();
+        }
+        String[] partes = nombre.trim().split("\\s+");
+        String primera = partes[0].substring(0, 1);
+        String segunda = partes.length > 1 ? partes[partes.length - 1].substring(0, 1) : "";
+        return (primera + segunda).toUpperCase();
+    }
 }

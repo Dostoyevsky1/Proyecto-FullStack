@@ -16,6 +16,15 @@
         <span class="topbar-title" th:text="${title}">Dashboard</span>
       </div>
       <div class="topbar-actions">
+        <button
+          type="button"
+          class="icon-button theme-toggle"
+          data-theme-toggle
+          aria-label="Cambiar a modo oscuro"
+          title="Cambiar tema"
+        >
+          <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        </button>
         <div class="dropdown">
           <button
             type="button"
@@ -54,8 +63,18 @@
           data-bs-target="#staffModal"
           aria-label="Ver perfil de Andrea Salazar"
         >
-          <span class="avatar avatar-staff" aria-hidden="true">AS</span>
-          <span class="staff-copy"><strong>Andrea Salazar</strong></span>
+          <span
+            class="avatar avatar-staff"
+            aria-hidden="true"
+            th:text="${cuentaActual != null ? cuentaActual.iniciales : 'AS'}"
+            >AS</span
+          >
+          <span class="staff-copy"
+            ><strong
+              th:text="${cuentaActual != null ? cuentaActual.nombre : 'Andrea Salazar'}"
+              >Andrea Salazar</strong
+            ></span
+          >
           <i
             class="bi bi-chevron-down d-none d-xl-inline"
             aria-hidden="true"

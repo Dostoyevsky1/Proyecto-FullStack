@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head th:replace="~{fragments/head :: head('Pago mensual')}"></head>
   <body class="onboarding-page">
+    <th:block th:replace="~{fragments/ui :: themeToggle}"></th:block>
     <main class="onboarding-shell">
       <a class="brand onboarding-brand" th:href="@{/}"><img th:src="@{/img/logo/zambacare.svg}" width="42" height="42" alt="" /><span><strong>Zambacare</strong></span></a>
       <section class="onboarding-card">

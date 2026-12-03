@@ -15,7 +15,11 @@
           <a th:href="@{/portal/cliente/productos(clienteId=${cliente.id})}" th:classappend="${active == 'productos'} ? 'active'"><i class="bi bi-bag-heart"></i>Mis productos</a>
           <a th:href="@{/portal/cliente/membresia(clienteId=${cliente.id})}" th:classappend="${active == 'membresia'} ? 'active'"><i class="bi bi-credit-card"></i>Membresía</a>
         </nav>
-        <nav class="side-nav sidebar-bottom"><a th:href="@{/}"><i class="bi bi-box-arrow-left"></i>Cerrar sesión</a></nav>
+        <nav class="side-nav sidebar-bottom">
+          <form th:action="@{/logout}" method="post" class="side-nav-form">
+            <button type="submit"><i class="bi bi-box-arrow-left"></i>Cerrar sesión</button>
+          </form>
+        </nav>
       </div>
     </aside>
   </body>
