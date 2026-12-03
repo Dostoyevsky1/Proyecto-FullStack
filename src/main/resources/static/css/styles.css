@@ -1872,18 +1872,6 @@ legend {
   background: transparent;
   padding: 5px 0;
 }
-.login-note {
-  margin-top: 25px;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-  border-top: 1px solid var(--border);
-  padding-top: 20px;
-}
-.login-note i {
-  color: var(--accent);
-  margin-right: 5px;
-}
 .login-footer {
   position: absolute;
   bottom: 15px;
