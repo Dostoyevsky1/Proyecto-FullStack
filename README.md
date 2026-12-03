@@ -1,5 +1,7 @@
 # Zambacare
 
+[![CI/CD](https://github.com/Dostoyevsky1/Proyecto-FullStack/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Dostoyevsky1/Proyecto-FullStack/actions/workflows/ci-cd.yml)
+
 Zambacare es un sistema web de gestión y seguimiento capilar. El segundo avance conecta la interfaz con un backend en Spring Boot y Spring Data JPA para administrar clientes, diagnósticos, planes de tratamiento, sesiones, evolución fotográfica y membresías mensuales.
 
 El sistema tiene dos recorridos. El especialista gestiona la información capilar y registra cada atención. El cliente crea su cuenta, realiza un pago mensual simulado y consulta su plan, los tiempos estimados, su historial y las comparaciones de antes y después.
@@ -92,6 +94,47 @@ Cuando la base está vacía, `DataInitializer` registra ocho clientes y el segui
 ```
 
 Las pruebas cargan el contexto de Spring y verifican las rutas principales con una base H2 aislada. La aplicación utiliza MySQL cuando se proporcionan `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`; de lo contrario, usa H2 temporal.
+
+## CI/CD con GitHub Actions y Render
+
+El flujo está definido en [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml). Se activa con cada `push` a `main`, cada `pull request` hacia `main` y de forma manual desde la pestaña **Actions**.
+
+### Qué ejecuta
+
+| Etapa | Cuándo | Qué hace |
+| --- | --- | --- |
+| `Build y pruebas` | push, PR y manual | Usa JDK 17, ejecuta `./mvnw verify` y publica los reportes de pruebas. |
+| `Validar imagen Docker` | Después de las pruebas | Ejecuta `docker build` con el mismo `Dockerfile` que usa Render. |
+| `Desplegar en Render` | Solo `push` o ejecución manual en `main` | Llama al Deploy Hook de Render. |
+
+Un pull request nunca despliega: solo valida. El despliegue ocurre cuando los cambios llegan a `main` y las dos etapas anteriores terminan correctamente.
+
+### Configuración única
+
+1. En Render, abre el servicio → **Settings** → **Deploy Hook** y copia la URL.
+2. En GitHub, abre **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
+   - Nombre: `RENDER_DEPLOY_HOOK_URL`
+   - Valor: la URL copiada de Render.
+3. En Render, desactiva el auto-deploy para evitar despliegues duplicados:
+   **Settings** → **Build & Deploy** → **Auto-Deploy** → `Off`.
+   Si prefieres la opción nativa de Render, selecciona **After CI Checks Pass** y deja el secreto sin configurar para que el job `deploy` se omita.
+4. Opcional: en GitHub, **Settings** → **Environments** → `production`, agrega revisores para que el despliegue requiera aprobación manual.
+5. Opcional: en **Settings** → **Branches**, protege `main` y exige los checks `Build y pruebas` y `Validar imagen Docker`.
+
+### Cómo probarlo
+
+- Crea una rama, haz un cambio y abre un pull request: se ejecutan las validaciones, pero no se despliega.
+- Haz merge a `main`: se repiten las validaciones y, si ambas pasan, se llama al Deploy Hook.
+- Revisa el resultado en **Actions** (GitHub) y en **Events** (Render).
+- Para desplegar sin cambiar código: **Actions** → **CI/CD** → **Run workflow**.
+
+### Rollback
+
+En Render, abre **Events**, elige el despliegue anterior y usa **Rollback**. Como alternativa, revierte el commit en GitHub con `git revert` y deja que el pipeline vuelva a desplegar.
+
+### Nota sobre la base de datos
+
+Si el servicio usa la base H2 en memoria, cada despliegue reinicia los datos. Para conservarlos, configura `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` en Render con una base MySQL o PostgreSQL accesible por red.
 
 ## Alcance pendiente
 
